@@ -14,14 +14,17 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 # --- MATPLOTLIB SETUP FOR FLASK SERVER ---
 import matplotlib
-matplotlib.use('Agg')  # Non-GUI thread-safe background rendering
+matplotlib.use('Agg')  # Non-GUI background chart rendering
 import matplotlib.pyplot as plt
 
 app = Flask(__name__)
 app.secret_key = "secure_key_gateway"
 
-# --- MySQL Database Engine Connector ---
+# =========================================================================
+# DATABASE CONNECTOR HELPER
+# =========================================================================
 def get_db_connection():
+    """Establishes and returns a MySQL connection using PyMySQL."""
     return pymysql.connect(
         host='127.0.0.1',
         user='root',
@@ -30,15 +33,23 @@ def get_db_connection():
         cursorclass=pymysql.cursors.DictCursor
     )
 
-# --- Automatic Table Creation & Default Setup ---
+# =========================================================================
+# AUTOMATIC DATABASE SETUP & PICKLE INITIALIZER
+# =========================================================================
 def setup_default_pickles_and_settings():
+    """Ensures models folder exists, sets default 3 rule pickles, creates DB tables if missing, cleans up duplicates."""
     if not os.path.exists('models'):
         os.makedirs('models')
     
+    # Strictly 3 Default Fraud Rules matching specifications
     sample_rules = {
         'models/rule_1_gst_refund.pkl': {
             'rule_id': 1, 
             'rule_name': 'GST Refund', 
+            'category': 'Txn Monitoring',
+            'description': 'Flags new accounts (<90 days) receiving "GST" deposits; potentially fake tax refunds.',
+            'risk_score': 'MEDIUM',
+            'custom_id': 'rule_custom_1',
             'aod_max': 90, 
             'keyword': 'gst', 
             'drcr': 'CR'
@@ -46,6 +57,10 @@ def setup_default_pickles_and_settings():
         'models/rule_2_high_value.pkl': {
             'rule_id': 2, 
             'rule_name': 'High value credit in new account', 
+            'category': 'Txn Monitoring',
+            'description': 'Identifies potential smurfing in new accounts (<90 days) with credits over ₹500,000.',
+            'risk_score': 'MEDIUM',
+            'custom_id': 'rule_custom_2',
             'aod_max': 90, 
             'exclude_keyword': 'premature', 
             'min_cum_credit': 500000.0
@@ -53,25 +68,39 @@ def setup_default_pickles_and_settings():
         'models/rule_3_new_atm.pkl': {
             'rule_id': 3, 
             'rule_name': 'New account followed by ATM withdrawal', 
+            'category': 'Txn Monitoring',
+            'description': 'Targets "mule" activity by flagging high-velocity new accounts (<30 days) that rapidly liquidate funds via ATM.',
+            'risk_score': 'MEDIUM',
+            'custom_id': 'rule_custom_3',
             'aod_max': 30, 
-            'min_cum_credit': 50000.0, 
-            'min_cum_debit': 40000.0, 
+            'min_cum_credit': 500000.0, 
+            'min_cum_debit': 400000.0, 
             'channel': 'atm'
         }
     }
 
-    # Save initial pickle models if missing
+    # Clean up duplicate/stale pickle files in models directory
+    valid_pkl_paths = set(sample_rules.keys())
+    for fname in os.listdir('models'):
+        if fname.endswith('.pkl'):
+            fpath = os.path.join('models', fname)
+            if fpath not in valid_pkl_paths and not fname.startswith('rule_custom_'):
+                try:
+                    os.remove(fpath)
+                except Exception:
+                    pass
+
+    # Generate initial pickle files on disk
     for path, data in sample_rules.items():
-        if not os.path.exists(path):
-            with open(path, 'wb') as f:
-                pickle.dump(data, f)
+        with open(path, 'wb') as f:
+            pickle.dump(data, f)
 
     conn = None
     try:
         conn = get_db_connection()
         cursor = conn.cursor()
 
-        # Ensure core database tables exist
+        # Build schema tables if missing
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS users (
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -106,7 +135,7 @@ def setup_default_pickles_and_settings():
                 narration VARCHAR(255),
                 occupation VARCHAR(100),
                 turnovers DECIMAL(15,2),
-                status VARCHAR(10) DEFAULT 'no'
+                status VARCHAR(5) DEFAULT 'N'
             )
         """)
         cursor.execute("""
@@ -120,10 +149,17 @@ def setup_default_pickles_and_settings():
             )
         """)
 
-        # Initialize engine toggle status
-        cursor.execute("INSERT IGNORE INTO system_settings (setting_name, status) VALUES ('rule_engine', 'OFF')")
+        # Initialize default system rule engine toggle status
+        cursor.execute("""
+            INSERT INTO system_settings (setting_name, status) 
+            VALUES ('rule_engine', 'OFF') 
+            ON DUPLICATE KEY UPDATE setting_name = setting_name
+        """)
 
-        # Seed initial rules into DB if not present
+        # Clean up old duplicate rule "New Account ATM Withdrawal" if present in DB
+        cursor.execute("DELETE FROM rules WHERE rule_name = 'New Account ATM Withdrawal'")
+
+        # Insert standard 3 default sample rules into DB if not present
         for path, rdata in sample_rules.items():
             r_name = rdata['rule_name']
             cursor.execute("SELECT rule_id FROM rules WHERE rule_name = %s", (r_name,))
@@ -136,15 +172,19 @@ def setup_default_pickles_and_settings():
         conn.commit()
         cursor.close()
     except Exception as e:
-        print("[Database Init Note]:", str(e))
+        print("[Database Initialization Note]:", str(e))
     finally:
         if conn:
             conn.close()
 
+# Execute automatic initialization
 setup_default_pickles_and_settings()
 
-# --- Helper Function to Load Rules from Pickle Files ---
+# =========================================================================
+# HELPER: LOAD ALL PICKLE RULES FROM DISK
+# =========================================================================
 def load_pickle_rules():
+    """Dynamically loads all .pkl files from models/ directory."""
     rules = {}
     model_dir = 'models'
     if os.path.exists(model_dir):
@@ -154,16 +194,16 @@ def load_pickle_rules():
                 try:
                     with open(path, 'rb') as f:
                         data = pickle.load(f)
-                        rules[data.get('rule_id')] = data
+                        rules[data.get('rule_id', fname)] = data
                 except Exception as e:
-                    print(f"Error loading {path}: {e}")
+                    print(f"Error loading pickle {path}: {e}")
     return rules
 
-
-# --- CHART GENERATION ENGINE USING MATPLOTLIB ---
-
+# =========================================================================
+# CHART GENERATION ENGINE USING MATPLOTLIB
+# =========================================================================
 def generate_1week_alert_charts():
-    """Generates 3-Bar Daily Alert Trend by Rule and Rule Breakdown Pie Chart."""
+    """Generates 7-Day Alert Trend Bar Chart and Rule Breakdown Pie Chart."""
     conn = None
     try:
         conn = get_db_connection()
@@ -186,10 +226,8 @@ def generate_1week_alert_charts():
             ORDER BY total_alerts DESC
         """)
         rule_breakdown = cursor.fetchall()
-
         cursor.close()
 
-        # Build 7-day date structure
         today = date.today()
         dates_list = [(today - timedelta(days=i)) for i in range(6, -1, -1)]
         x_labels = [d.strftime('%b %d') for d in dates_list]
@@ -209,9 +247,9 @@ def generate_1week_alert_charts():
             cnt = row['total_alerts']
 
             if ad in dates_list:
-                if 'high value' in rname:
+                if 'gst' in rname:
                     r1_counts[ad] += cnt
-                elif 'gst' in rname:
+                elif 'high value' in rname:
                     r2_counts[ad] += cnt
                 elif 'atm' in rname:
                     r3_counts[ad] += cnt
@@ -220,13 +258,13 @@ def generate_1week_alert_charts():
         y2 = list(r2_counts.values())
         y3 = list(r3_counts.values())
 
-        # --- CHART 1: GROUPED BAR CHART ---
+        # --- BAR CHART ---
         fig_bar, ax_bar = plt.subplots(figsize=(6.5, 4))
         x = np.arange(len(x_labels))
         width = 0.25
 
-        rects1 = ax_bar.bar(x - width, y1, width, label='High Value Credit', color='#ef4444')
-        rects2 = ax_bar.bar(x, y2, width, label='GST Refund', color='#f59e0b')
+        rects1 = ax_bar.bar(x - width, y1, width, label='GST Refund', color='#f59e0b')
+        rects2 = ax_bar.bar(x, y2, width, label='High Value Credit', color='#ef4444')
         rects3 = ax_bar.bar(x + width, y3, width, label='New A/C + ATM', color='#10b981')
 
         ax_bar.set_title('Daily Alert Trend by Rule (Last 7 Days)', fontsize=11, fontweight='bold', pad=10, color='#0f172a')
@@ -256,20 +294,20 @@ def generate_1week_alert_charts():
         bar_b64 = base64.b64encode(buf_bar.getvalue()).decode('utf-8')
         plt.close(fig_bar)
 
-        # --- CHART 2: RULE OCCURRENCE BREAKDOWN ---
+        # --- PIE CHART ---
         fig_pie, ax_pie = plt.subplots(figsize=(6, 4))
         if rule_breakdown:
-            palette = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6']
+            palette = ['#f59e0b', '#ef4444', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899']
             labels = [row['rule_name'] for row in rule_breakdown]
             sizes = [row['total_alerts'] for row in rule_breakdown]
-            pie_colors = palette[:len(labels)]
+            pie_colors = palette[:len(labels)] if len(labels) <= len(palette) else palette * 2
             
             ax_pie.pie(
                 sizes, 
                 labels=labels, 
                 autopct='%1.1f%%', 
                 startangle=140, 
-                colors=pie_colors,
+                colors=pie_colors[:len(labels)],
                 wedgeprops={'edgecolor': 'white', 'linewidth': 1.5}
             )
             ax_pie.set_title('Alert Occurrence Breakdown (Last 7 Days)', fontsize=11, fontweight='bold', pad=10, color='#0f172a')
@@ -293,8 +331,9 @@ def generate_1week_alert_charts():
         if conn:
             conn.close()
 
-
-# --- 1. USER AUTHENTICATION & DASHBOARD ROUTES ---
+# =========================================================================
+# 1. USER AUTHENTICATION & DASHBOARD ROUTES
+# =========================================================================
 
 @app.route('/')
 def home():
@@ -364,7 +403,7 @@ def api_get_telemetry():
         cursor.execute("SELECT COUNT(*) AS total FROM transactions")
         total_txns = cursor.fetchone()['total']
 
-        cursor.execute("SELECT COUNT(*) AS processed FROM transactions WHERE status = 'yes'")
+        cursor.execute("SELECT COUNT(*) AS processed FROM transactions WHERE status = 'Y'")
         processed_txns = cursor.fetchone()['processed']
 
         cursor.execute("SELECT COUNT(*) AS alerts FROM Alert_details")
@@ -387,7 +426,6 @@ def api_get_telemetry():
         if conn:
             conn.close()
 
-# --- ALERT TRIGGER SUMMARY ROUTE (PAGE 1) ---
 @app.route('/api/get-alert-summary', methods=['GET'])
 def api_get_alert_summary():
     conn = None
@@ -417,17 +455,13 @@ def api_get_alert_summary():
         cursor.execute(query, params)
         summary = cursor.fetchall()
 
-        return jsonify({
-            "status": "success",
-            "summary": summary
-        })
+        return jsonify({"status": "success", "summary": summary})
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
     finally:
         if conn:
             conn.close()
 
-# --- FULL ALERT LOG REPORT ROUTE (PAGE 2) ---
 @app.route('/api/get-reports', methods=['GET'])
 def api_get_reports():
     conn = None
@@ -461,10 +495,7 @@ def api_get_reports():
             if alt.get('alert_timestamp'):
                 alt['alert_timestamp'] = alt['alert_timestamp'].strftime('%Y-%m-%d %H:%M:%S')
 
-        return jsonify({
-            "status": "success",
-            "reports": alerts
-        })
+        return jsonify({"status": "success", "reports": alerts})
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
     finally:
@@ -476,8 +507,85 @@ def logout():
     session.clear()
     return redirect(url_for('home'))
 
+# =========================================================================
+# 2. RULES MANAGEMENT (FETCH, UPDATE, DELETE, AND ADD NEW RULES)
+# =========================================================================
 
-# --- 2. RULES SAVE & SYNC ROUTE ---
+@app.route('/api/get-rules', methods=['GET'])
+def api_get_rules():
+    conn = None
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT rule_id, rule_name, rule_data FROM rules ORDER BY rule_id ASC")
+        rules_db = cursor.fetchall()
+        
+        for r in rules_db:
+            if isinstance(r.get('rule_data'), str):
+                try:
+                    r['rule_data'] = json.loads(r['rule_data'])
+                except Exception:
+                    pass
+
+        return jsonify({"status": "success", "rules": rules_db})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+    finally:
+        if conn:
+            conn.close()
+
+@app.route('/add-rule', methods=['POST'])
+def add_rule():
+    conn = None
+    try:
+        rule_data = request.get_json()
+        rule_name = rule_data.get('rule_name', 'New Custom Rule').strip()
+        category = rule_data.get('category', 'Txn Monitoring')
+        description = rule_data.get('description', 'User defined rule')
+        risk_score = rule_data.get('risk_score', 'MEDIUM')
+        custom_id = rule_data.get('custom_id', 'rule_custom_1')
+
+        if not rule_name:
+            return jsonify({"status": "error", "message": "Rule name cannot be empty!"}), 400
+
+        conn = get_db_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("SELECT rule_id FROM rules WHERE rule_name = %s", (rule_name,))
+        if cursor.fetchone():
+            return jsonify({"status": "error", "message": f"Rule '{rule_name}' already exists!"}), 400
+
+        raw_json_string = json.dumps(rule_data)
+        cursor.execute("INSERT INTO rules (rule_name, rule_data) VALUES (%s, %s)", (rule_name, raw_json_string))
+        conn.commit()
+        new_rule_id = cursor.lastrowid
+
+        safe_fname = "".join(c for c in rule_name if c.isalnum() or c in (' ', '_')).rstrip().replace(' ', '_').lower()
+        pkl_path = f'models/rule_{new_rule_id}_{safe_fname}.pkl'
+
+        pdata = {
+            'rule_id': new_rule_id,
+            'rule_name': rule_name,
+            'category': category,
+            'description': description,
+            'risk_score': risk_score,
+            'custom_id': custom_id,
+            'matrix_conditions': rule_data.get('conditions', [])
+        }
+
+        with open(pkl_path, 'wb') as f:
+            pickle.dump(pdata, f)
+
+        return jsonify({
+            "status": "success",
+            "message": f"New Rule '{rule_name}' created and saved successfully!",
+            "rule_id": new_rule_id
+        })
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+    finally:
+        if conn:
+            conn.close()
 
 @app.route('/save-rule', methods=['POST'])
 def save_rule():
@@ -490,7 +598,6 @@ def save_rule():
         conn = get_db_connection()
         cursor = conn.cursor()
         
-        # Upsert into MySQL rules table
         cursor.execute("SELECT rule_id FROM rules WHERE rule_name = %s", (rule_name,))
         existing = cursor.fetchone()
 
@@ -503,47 +610,33 @@ def save_rule():
 
         conn.commit()
 
-        # Sync update with active pickle model files
-        pkl_path = None
-        pdata = {}
         r_name_lower = rule_name.lower()
-
         if 'gst' in r_name_lower:
             pkl_path = 'models/rule_1_gst_refund.pkl'
-            pdata = {
-                'rule_id': 1,
-                'rule_name': 'GST Refund',
-                'aod_max': int(rule_data.get('cond_val_1', 90)),
-                'keyword': str(rule_data.get('cond_val_2', 'gst')).lower(),
-                'drcr': str(rule_data.get('cond_val_3', 'CR')).upper()
-            }
         elif 'high value' in r_name_lower:
             pkl_path = 'models/rule_2_high_value.pkl'
-            pdata = {
-                'rule_id': 2,
-                'rule_name': 'High value credit in new account',
-                'aod_max': int(rule_data.get('cond_val_1', 90)),
-                'exclude_keyword': str(rule_data.get('cond_val_2', 'premature')).lower(),
-                'min_cum_credit': float(rule_data.get('cond_val_3', 500000))
-            }
         elif 'atm' in r_name_lower:
             pkl_path = 'models/rule_3_new_atm.pkl'
-            pdata = {
-                'rule_id': 3,
-                'rule_name': 'New account followed by ATM withdrawal',
-                'aod_max': int(rule_data.get('cond_val_1', 30)),
-                'min_cum_credit': float(rule_data.get('cond_val_2', 50000)),
-                'min_cum_debit': float(rule_data.get('cond_val_3', 40000)),
-                'channel': str(rule_data.get('cond_val_4', 'atm')).lower()
-            }
+        else:
+            safe_fname = "".join(c for c in rule_name if c.isalnum() or c in (' ', '_')).rstrip().replace(' ', '_').lower()
+            pkl_path = f'models/rule_{rule_id}_{safe_fname}.pkl'
 
-        if pkl_path and pdata:
-            with open(pkl_path, 'wb') as f:
-                pickle.dump(pdata, f)
+        pdata = {
+            'rule_id': rule_id,
+            'rule_name': rule_name,
+            'category': rule_data.get('category', 'Txn Monitoring'),
+            'description': rule_data.get('description', ''),
+            'risk_score': rule_data.get('risk_score', 'MEDIUM'),
+            'custom_id': rule_data.get('custom_id', f'rule_custom_{rule_id}'),
+            'matrix_conditions': rule_data.get('conditions', [])
+        }
+
+        with open(pkl_path, 'wb') as f:
+            pickle.dump(pdata, f)
 
         return jsonify({
             "status": "success", 
-            "message": f"Rule '{rule_name}' parameters saved and updated successfully!",
+            "message": f"Rule '{rule_name}' matrix saved and exported successfully!",
             "rule_id": rule_id
         })
     except Exception as e:
@@ -552,11 +645,48 @@ def save_rule():
         if conn:
             conn.close()
 
+@app.route('/api/delete-rule', methods=['POST'])
+def delete_rule():
+    conn = None
+    try:
+        data = request.get_json()
+        rule_name = data.get('rule_name')
 
-# --- 3. SOURCE DATA PULLING ROUTE (1,000 TRANSACTIONS) ---
+        if not rule_name:
+            return jsonify({"status": "error", "message": "Rule name is required!"}), 400
+
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM rules WHERE rule_name = %s", (rule_name,))
+        conn.commit()
+
+        model_dir = 'models'
+        if os.path.exists(model_dir):
+            for fname in os.listdir(model_dir):
+                if fname.endswith('.pkl'):
+                    path = os.path.join(model_dir, fname)
+                    try:
+                        with open(path, 'rb') as f:
+                            rdata = pickle.load(f)
+                            if rdata.get('rule_name') == rule_name:
+                                os.remove(path)
+                    except Exception:
+                        pass
+
+        return jsonify({"status": "success", "message": f"Rule '{rule_name}' deleted successfully!"})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+    finally:
+        if conn:
+            conn.close()
+
+# =========================================================================
+# 3. SOURCE DATA PULLING ROUTE (1,000 TRANSACTIONS GENERATOR)
+# =========================================================================
 
 @app.route('/api/pull-data', methods=['POST'])
 def api_pull_data():
+    """Source pulling: Fetches/generates 1000 txns into database with status = 'N'."""
     conn = None
     try:
         conn = get_db_connection()
@@ -615,12 +745,11 @@ def api_pull_data():
             channel = random.choice(channels)
             occupation = random.choice(occupations)
             turnovers = random.randint(30000, 1000000)
-            
-            status = "no"
+            status = "N"
 
             records.append((
                 txn_id, acn, cid, aod, dr_cr, txt_amount, 
-                closing_bal, channel, narration, occupation, turnovers, status
+                closing_bal, channel, narration, occupation, turnovers, status,
             ))
 
         cursor.executemany(insert_query, records)
@@ -628,7 +757,7 @@ def api_pull_data():
 
         return jsonify({
             "status": "success", 
-            "message": "Successfully pulled 1,000 transactions into database with status = 'no'!"
+            "message": "Successfully pulled 1,000 transactions into database!"
         })
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
@@ -636,8 +765,9 @@ def api_pull_data():
         if conn:
             conn.close()
 
-
-# --- 4. SYSTEM SETTINGS ROUTE ---
+# =========================================================================
+# 4. SYSTEM SETTINGS & TABLE VERIFICATION ROUTES
+# =========================================================================
 
 @app.route('/api/toggle-engine', methods=['POST'])
 def toggle_engine():
@@ -650,8 +780,12 @@ def toggle_engine():
         cursor = conn.cursor()
         
         cursor.execute(
-            "UPDATE system_settings SET status = %s WHERE setting_name = 'rule_engine'", 
-            (new_status,)
+            """
+            INSERT INTO system_settings (setting_name, status) 
+            VALUES ('rule_engine', %s) 
+            ON DUPLICATE KEY UPDATE status = %s
+            """, 
+            (new_status, new_status)
         )
         conn.commit()
 
@@ -664,9 +798,6 @@ def toggle_engine():
     finally:
         if conn:
             conn.close()
-
-
-# --- 5. DATA VERIFICATION ROUTE ---
 
 @app.route('/api/verify-all-tables', methods=['GET'])
 def verify_all_tables():
@@ -706,10 +837,19 @@ def verify_all_tables():
         if conn:
             conn.close()
 
-
-# --- 6. BACKGROUND SCHEDULER & RULE EVALUATOR ENGINE ---
+# =========================================================================
+# 5. RULE ENGINE SCHEDULER (20 RECORDS / 10 SECONDS MODERATION)
+# =========================================================================
 
 def background_rule_scheduler():
+    """
+    SCHEDULER ENGINE:
+    - Runs in background every 10 seconds.
+    - Pulls 20 records at a time WHERE status = 'N'.
+    - Checks records against active rules.
+    - Inserts alerts into Alert_details (acn, cid_num, rule_name, rule_id) if triggered.
+    - Updates status = 'Y' at the end of evaluation.
+    """
     while True:
         conn = None
         try:
@@ -738,17 +878,18 @@ def background_rule_scheduler():
                             return v
                     return None, search_str
 
-                cursor.execute("SELECT * FROM transactions WHERE status = 'no' LIMIT 25")
-                unprocessed_txns = cursor.fetchall()
+                cursor.execute("SELECT * FROM transactions WHERE status = 'N' LIMIT 20")
+                transactionList = cursor.fetchall()
 
                 pickle_rules = load_pickle_rules()
 
-                for txn in unprocessed_txns:
+                for txn in transactionList:
                     acn = txn['acn']
                     cid = txn['cid']
-                    dr_cr = str(txn.get('dr_cr', '')).upper().strip()
-                    narration = str(txn.get('narration', '')).lower().strip()
+                    amount = float(txn.get('txt_amount', 0))
                     channel = str(txn.get('channel', '')).lower().strip()
+                    narration = str(txn.get('narration', '')).lower().strip()
+                    dr_cr = str(txn.get('dr_cr', '')).upper().strip()
                     
                     aod_val = txn.get('aod')
                     if isinstance(aod_val, str):
@@ -778,9 +919,8 @@ def background_rule_scheduler():
                     r1_aod = rule1_meta.get('aod_max', 90)
                     r1_kw = str(rule1_meta.get('keyword', 'gst')).lower()
                     r1_drcr = str(rule1_meta.get('drcr', 'CR')).upper()
-                    
-                    rule1_alert = (aod_days < r1_aod) and (r1_kw in narration) and (dr_cr == r1_drcr)
-                    if rule1_alert:
+
+                    if (aod_days <= r1_aod) and (r1_kw in narration) and (dr_cr == r1_drcr):
                         real_id, real_name = resolve_db_rule("GST Refund")
                         if real_id:
                             cursor.execute("""
@@ -788,14 +928,13 @@ def background_rule_scheduler():
                                 VALUES (%s, %s, %s, %s, NOW())
                             """, (acn, cid, real_name, real_id))
 
-                    # ---------------- RULE 2: High value credit in new account ----------------
+                    # ---------------- RULE 2: High Value Credit ----------------
                     rule2_meta = pickle_rules.get(2, {})
                     r2_aod = rule2_meta.get('aod_max', 90)
                     r2_ex_kw = str(rule2_meta.get('exclude_keyword', 'premature')).lower()
                     r2_min_cred = rule2_meta.get('min_cum_credit', 500000.00)
 
-                    rule2_alert = (aod_days < r2_aod) and (r2_ex_kw not in narration) and (cum_credit > r2_min_cred)
-                    if rule2_alert:
+                    if (aod_days <= r2_aod) and (r2_ex_kw not in narration) and (cum_credit >= r2_min_cred):
                         real_id, real_name = resolve_db_rule("High value credit in new account")
                         if real_id:
                             cursor.execute("""
@@ -806,12 +945,11 @@ def background_rule_scheduler():
                     # ---------------- RULE 3: New account followed by ATM withdrawal ----------------
                     rule3_meta = pickle_rules.get(3, {})
                     r3_aod = rule3_meta.get('aod_max', 30)
-                    r3_min_cred = rule3_meta.get('min_cum_credit', 50000.00)
-                    r3_min_deb = rule3_meta.get('min_cum_debit', 40000.00)
+                    r3_min_cred = rule3_meta.get('min_cum_credit', 500000.00)
+                    r3_min_deb = rule3_meta.get('min_cum_debit', 400000.00)
                     r3_channel = str(rule3_meta.get('channel', 'atm')).lower()
 
-                    rule3_alert = (aod_days < r3_aod) and (cum_credit > r3_min_cred) and (cum_debit > r3_min_deb) and (channel == r3_channel)
-                    if rule3_alert:
+                    if (aod_days <= r3_aod) and (cum_credit >= r3_min_cred) and (cum_debit >= r3_min_deb) and (channel == r3_channel):
                         real_id, real_name = resolve_db_rule("New account followed by ATM withdrawal")
                         if real_id:
                             cursor.execute("""
@@ -819,7 +957,28 @@ def background_rule_scheduler():
                                 VALUES (%s, %s, %s, %s, NOW())
                             """, (acn, cid, real_name, real_id))
 
-                    cursor.execute("UPDATE transactions SET status = 'yes' WHERE Transaction_id = %s", (txn['Transaction_id'],))
+                    # ---------------- DYNAMIC / USER-ADDED RULES ----------------
+                    for rid, rmeta in pickle_rules.items():
+                        if rid not in [1, 2, 3]:
+                            c_aod = rmeta.get('aod_max', 365)
+                            c_kw = str(rmeta.get('keyword', '')).lower()
+                            c_min_cred = rmeta.get('min_cum_credit', 0)
+                            c_channel = str(rmeta.get('channel', '')).lower()
+                            c_name = rmeta.get('rule_name', f'Custom Rule {rid}')
+
+                            cond_aod = aod_days <= c_aod if c_aod else True
+                            cond_kw = (c_kw in narration) if c_kw else True
+                            cond_cred = (cum_credit >= c_min_cred) if c_min_cred > 0 else True
+                            cond_chan = (channel == c_channel) if c_channel else True
+
+                            if cond_aod and cond_kw and cond_cred and cond_chan:
+                                real_id, real_name = resolve_db_rule(c_name)
+                                cursor.execute("""
+                                    INSERT INTO Alert_details (acn, cid_num, rule_name, rule_id, alert_timestamp) 
+                                    VALUES (%s, %s, %s, %s, NOW())
+                                """, (acn, cid, real_name, real_id or rid))
+
+                    cursor.execute("UPDATE transactions SET status = 'Y' WHERE Transaction_id = %s", (txn['Transaction_id'],))
                 
                 conn.commit()
 
@@ -830,8 +989,9 @@ def background_rule_scheduler():
             if conn:
                 conn.close()
 
-        time.sleep(5)
+        time.sleep(10)
 
+# Run background scheduler thread
 scheduler_worker = threading.Thread(target=background_rule_scheduler, daemon=True)
 scheduler_worker.start()
 

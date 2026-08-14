@@ -65,34 +65,44 @@
         input:checked + .slider-element { background-color: #2563eb; }
         input:checked + .slider-element:before { transform: translateX(24px); }
 
-        /* --- Rules Layout Components --- */
+        /* --- RULES & MATRIX LAYOUT COMPONENTS --- */
         .rules-container { display: flex; gap: 24px; align-items: flex-start; width: 100%; }
-        .rules-registry { flex: 1.2; background: #ffffff; padding: 24px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
-        .rules-registry h3 { font-size: 0.9rem; color: #475569; text-transform: uppercase; margin-bottom: 20px; letter-spacing: 0.5px; }
-        .registry-item { padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 16px; cursor: pointer; transition: 0.2s; }
-        .registry-item.selected { border-color: #2563eb; background-color: #eff6ff; }
+        .rules-registry { flex: 1; background: #ffffff; padding: 24px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .registry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .registry-header h3 { font-size: 0.9rem; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .registry-item { padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 12px; cursor: pointer; transition: 0.2s; }
+        .registry-item:hover { border-color: #cbd5e1; background-color: #f8fafc; }
+        .registry-item.selected { border-color: #10b981; background-color: #f0fdf4; border-width: 2px; }
         .registry-item h4 { font-size: 1.05rem; color: #0f172a; margin-bottom: 6px; }
         .registry-item p { font-size: 0.85rem; color: #64748b; line-height: 1.4; }
 
-        .parameters-matrix { flex: 1.8; background: #ffffff; padding: 32px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
-        .parameters-matrix h2 { font-size: 1.4rem; color: #0f172a; margin-bottom: 24px; }
+        .parameters-matrix { flex: 2.2; background: #ffffff; padding: 28px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .parameters-matrix h2 { font-size: 1.4rem; color: #0f172a; margin-bottom: 20px; }
         
-        .form-row { display: flex; gap: 16px; margin-bottom: 20px; }
-        .form-group { flex: 1; display: flex; flex-direction: column; gap: 6px; }
-        .form-group label { font-size: 0.8rem; font-weight: 700; color: #475569; text-transform: uppercase; }
-        .form-group input { padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; background-color: #f1f5f9; color: #64748b; }
-        .form-group input[readonly] { cursor: not-allowed; border-inline-start: 4px solid #94a3b8; font-weight: 500; }
+        .form-row-matrix { display: grid; grid-template-columns: 1fr 1fr 1.5fr 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        .matrix-header-labels { display: grid; grid-template-columns: 2fr 1fr 2fr 1fr; gap: 12px; margin-bottom: 8px; font-size: 0.75rem; font-weight: 700; color: #475569; text-transform: uppercase; }
         
-        .matrix-param-row { display: flex; align-items: center; gap: 12px; background: #f8fafc; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 12px; }
-        .matrix-param-row label { flex: 1; font-size: 0.95rem; color: #334155; font-weight: 500; }
-        .matrix-param-row select { width: 90px; padding: 6px; border: 1px solid #cbd5e1; border-radius: 4px; background: white; font-weight: 600; color: #0f172a; }
-        .matrix-param-row input { width: 140px; padding: 6px; border: 1px solid #cbd5e1; border-radius: 4px; background: white; color: #1e293b; }
-        .matrix-param-row.hidden-row { display: none; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { font-size: 0.75rem; font-weight: 700; color: #475569; text-transform: uppercase; }
+        .form-group input, .form-group select { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.88rem; background-color: #ffffff; color: #1e293b; }
+
+        .matrix-row { display: grid; grid-template-columns: 2fr 1fr 2fr 1fr; gap: 12px; align-items: center; background: #f8fafc; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 10px; }
+        .matrix-row select, .matrix-row input { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem; background: white; color: #0f172a; font-weight: 500; width: 100%; }
+
+        .matrix-actions-row { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; padding-top: 16px; border-top: 1px solid #f1f5f9; }
+        
+        .add-param-link { color: #2563eb; font-weight: 600; text-decoration: none; font-size: 0.9rem; cursor: pointer; }
+        .add-param-link:hover { text-decoration: underline; }
 
         .pull-btn { padding: 10px 22px; background: #2563eb; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 4px rgba(37,99,235,0.2); }
         .pull-btn:hover { background: #1d4ed8; }
+        .add-rule-btn { background: #10b981; box-shadow: 0 2px 4px rgba(16,185,129,0.2); color: white; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+        .add-rule-btn:hover { background: #059669; }
+        .delete-rule-btn { background: #ef4444; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+        .delete-rule-btn:hover { background: #dc2626; }
 
-        /* --- REPORTS VIEW STYLING (PAGE 1 & 2 MATCH) --- */
+        /* --- REPORTS VIEW STYLING --- */
         .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; width: 100%; }
         .stat-card { background: #ffffff; padding: 20px; border-radius: 10px; border: 1px solid #e2e8f0; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
         .stat-card p { font-size: 0.85rem; color: #64748b; font-weight: 600; text-transform: uppercase; }
@@ -144,7 +154,6 @@
                 <p style="color: #64748b; margin-top: 6px;">Operational metrics analytics & real-time monitoring graphs.</p>
             </div>
 
-            <!-- Home Analytics Quick Stats -->
             <div class="stats-grid">
                 <div class="stat-card">
                     <p>Total Records</p>
@@ -164,7 +173,6 @@
                 </div>
             </div>
 
-            <!-- Visual Charts Matrix -->
             <div class="charts-grid">
                 <div class="chart-card">
                     <h3>Daily Alert Trend (Last 7 Days)</h3>
@@ -188,8 +196,6 @@
             </div>
 
             <div class="config-grid">
-                
-                <!-- Engine Telemetry -->
                 <div class="telemetry-card">
                     <h3>ENGINE TELEMETRY</h3>
                     
@@ -209,7 +215,6 @@
                     </div>
                 </div>
 
-                <!-- Control Toggles -->
                 <div class="toggles-card">
                     <div class="toggle-row">
                         <div class="toggle-info">
@@ -231,120 +236,87 @@
                         </label>
                     </div>
                 </div>
-
             </div>
         </div>
 
-        <!-- ================= RULES TAB VIEW ================= -->
+        <!-- ================= RULES TAB VIEW (DYNAMIC MATRIX INTERFACE) ================= -->
         <div id="tab-view-rules" class="tab-content">
             <div class="rules-container">
                 
+                <!-- Left Sidebar: Rules Registry -->
                 <div class="rules-registry">
-                    <h3>TXN Monitoring Registry</h3>
+                    <div class="registry-header">
+                        <h3>TXN Monitoring Registry</h3>
+                    </div>
                     
-                    <div class="registry-item" id="rule-item-1" onclick="populateRuleForm('GST Refund', event)">
-                        <h4>GST Refund</h4>
-                        <p>Flags new accounts (&lt;90 days) receiving "GST" deposits; fake tax refunds.</p>
+                    <!-- Dynamic Container for Loaded Rules -->
+                    <div id="dynamicRulesList">
+                        <p style="color: #64748b; font-size: 0.85rem;">Loading rules from database...</p>
                     </div>
 
-                    <div class="registry-item selected" id="rule-item-2" onclick="populateRuleForm('High value credit in new account', event)">
-                        <h4>High value credit in new account</h4>
-                        <p>Identifies potential smurfing in new accounts with credits over ₹500,000.</p>
-                    </div>
-
-                    <div class="registry-item" id="rule-item-3" onclick="populateRuleForm('New account followed by ATM withdrawal', event)">
-                        <h4>New account followed by ATM withdrawal</h4>
-                        <p>Flags new accounts (&lt;30 days) with credit &gt; ₹50k, debit &gt; ₹40k via ATM.</p>
-                    </div>
+                    <button class="add-rule-btn" style="width: 100%; margin-top: 16px;" onclick="prepareNewRuleCreation()">+ Create New Rule</button>
                 </div>
 
+                <!-- Right Workspace: Parameter Matrix Form -->
                 <div class="parameters-matrix">
-                    <h2>Edit Execution Parameters Matrix</h2>
+                    <h2 id="matrixTitle">Edit Execution Parameters Matrix</h2>
                     
-                    <div class="form-row">
+                    <!-- Top Form Attributes Grid -->
+                    <div class="form-row-matrix">
                         <div class="form-group">
                             <label>Category</label>
-                            <input type="text" id="ruleCategory" value="Risk Management" readonly>
+                            <input type="text" id="ruleCategory" value="Txn Monitoring">
                         </div>
                         <div class="form-group">
                             <label>Rule Name</label>
-                            <input type="text" id="ruleName" value="High value credit in new account" readonly>
+                            <input type="text" id="ruleName" value="GST Refund">
                         </div>
                         <div class="form-group">
                             <label>Description</label>
-                            <input type="text" id="ruleDescription" value="Identifies potential smurfing in new accounts with credits over ₹500,000." readonly>
+                            <input type="text" id="ruleDescription" value="Flags new accounts (<90 days) receiving GST deposits.">
+                        </div>
+                        <div class="form-group">
+                            <label>Risk Score</label>
+                            <select id="ruleRiskScore">
+                                <option value="LOW">LOW</option>
+                                <option value="MEDIUM" selected>MEDIUM</option>
+                                <option value="HIGH">HIGH</option>
+                                <option value="CRITICAL">CRITICAL</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Rule ID</label>
+                            <input type="text" id="ruleId" value="rule_custom_1" readonly style="background-color: #f1f5f9;">
                         </div>
                     </div>
 
-                    <h3 style="font-size: 0.85rem; color: #475569; margin-bottom: 16px; text-transform: uppercase;">Transaction Field Matrix Parameters</h3>
-
-                    <!-- Condition 1 -->
-                    <div class="matrix-param-row" id="row_cond_1">
-                        <label id="cond_label_1">Account Opening Date (Days)</label>
-                        <select id="cond_operator_1">
-                            <option value="<">&lt;</option>
-                            <option value="<=">&lt;=</option>
-                            <option value=">">&gt;</option>
-                            <option value=">=">&gt;=</option>
-                            <option value="=">=</option>
-                            <option value="!=">!=</option>
-                            <option value="LIKE">LIKE</option>
-                        </select>
-                        <input type="text" id="cond_value_1" value="90">
+                    <!-- Column Header Labels -->
+                    <div class="matrix-header-labels">
+                        <div>Transaction Field</div>
+                        <div>Operator</div>
+                        <div>Input Box (INR / Values)</div>
+                        <div>Logical AND</div>
                     </div>
 
-                    <!-- Condition 2 -->
-                    <div class="matrix-param-row" id="row_cond_2">
-                        <label id="cond_label_2">Exclude Narration Keyword</label>
-                        <select id="cond_operator_2">
-                            <option value="!=">!=</option>
-                            <option value="=">=</option>
-                            <option value=">">&gt;</option>
-                            <option value=">=">&gt;=</option>
-                            <option value="<">&lt;</option>
-                            <option value="<=">&lt;=</option>
-                            <option value="NOT LIKE">NOT LIKE</option>
-                            <option value="LIKE">LIKE</option>
-                        </select>
-                        <input type="text" id="cond_value_2" value="premature">
+                    <!-- Dynamic Container for Condition Rows -->
+                    <div id="matrixParamRowsContainer"></div>
+
+                    <!-- Actions Link for Adding Dynamic Fields -->
+                    <div style="text-align: right; margin-top: 12px;">
+                        <span class="add-param-link" onclick="addDynamicParameterRow()">+ Add Dynamic Parameter Field</span>
                     </div>
 
-                    <!-- Condition 3 -->
-                    <div class="matrix-param-row" id="row_cond_3">
-                        <label id="cond_label_3">Cumulative Credit Amount</label>
-                        <select id="cond_operator_3">
-                            <option value=">">&gt;</option>
-                            <option value=">=">&gt;=</option>
-                            <option value="=">=</option>
-                            <option value="!=">!=</option>
-                            <option value="<">&lt;</option>
-                            <option value="<=">&lt;=</option>
-                        </select>
-                        <input type="text" id="cond_value_3" value="500000">
+                    <!-- Matrix Footer Actions -->
+                    <div class="matrix-actions-row">
+                        <button class="delete-rule-btn" onclick="deleteCurrentRule()">🗑 Delete This Rule</button>
+                        <button id="saveRuleSubmitBtn" class="pull-btn" onclick="handleRuleFormSubmit()">Save & Export Config Structure (JSON)</button>
                     </div>
-
-                    <!-- Condition 4 -->
-                    <div class="matrix-param-row" id="row_cond_4">
-                        <label id="cond_label_4">Channel</label>
-                        <select id="cond_operator_4">
-                            <option value="=">=</option>
-                            <option value="!=">!=</option>
-                            <option value="LIKE">LIKE</option>
-                            <option value=">">&gt;</option>
-                            <option value=">=">&gt;=</option>
-                            <option value="<">&lt;</option>
-                            <option value="<=">&lt;=</option>
-                        </select>
-                        <input type="text" id="cond_value_4" value="atm">
-                    </div>
-
-                    <button class="pull-btn" style="margin-top: 16px; width: 100%; font-size: 1rem;" onclick="submitRuleFormToServer()">Update and Save Rule Data Matrix</button>
                 </div>
 
             </div>
         </div>
 
-        <!-- ================= REPORTS TAB VIEW (PAGE 1 & PAGE 2 SUB-TABS) ================= -->
+        <!-- ================= REPORTS TAB VIEW ================= -->
         <div id="tab-view-reports" class="tab-content">
             <div style="margin-bottom: 8px;">
                 <h2 style="font-size: 1.6rem; color: #0f172a;">Fraud Detection Reports</h2>
@@ -352,8 +324,6 @@
             </div>
 
             <div class="reports-layout">
-                
-                <!-- Internal Navigation Buttons (Page 1 & Page 2 Sub-Tabs) -->
                 <div class="reports-sub-nav">
                     <button id="subtab-btn-summary" class="subtab-btn active" onclick="switchReportSubTab('summary')">
                         📊 Alert Summary
@@ -363,10 +333,7 @@
                     </button>
                 </div>
 
-                <!-- Main Content Panel -->
                 <div class="report-content-panel">
-                    
-                    <!-- PAGE 1: RULE TRIGGER SUMMARY VIEW -->
                     <div id="report-subview-summary" class="report-subview active-subview">
                         <h3 style="font-size: 1.2rem; color: #0f172a; margin-bottom: 20px;">Rule Trigger Summary</h3>
 
@@ -397,7 +364,6 @@
                         </table>
                     </div>
 
-                    <!-- PAGE 2: FULL ALERT LOG REPORT VIEW -->
                     <div id="report-subview-report" class="report-subview">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                             <h3 style="font-size: 1.2rem; color: #0f172a;">Full Alert Log Report</h3>
@@ -415,68 +381,30 @@
                             </thead>
                             <tbody id="reportsTableBody">
                                 <tr>
-                                    <td colspan="4" style="text-align: center; color: #64748b;">Loading audit logs...</td>
+                                    <td colspan="4" style="text-align: center; color: #64748b;">No flagged alerts present in system.</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
-
                 </div>
-
             </div>
         </div>
 
     </div>
 
-    <!-- Frontend Interactive Logics -->
+    <!-- Frontend Interactive Logic Script -->
     <script>
-        const ruleConfigs = {
-            'GST Refund': {
-                category: 'Txn Monitoring',
-                description: 'Flags new accounts (<90 days) receiving GST deposits; fake tax refunds.',
-                conds: [
-                    { label: 'Account Opening Date (Days)', op: '<', val: '90' },
-                    { label: 'Narration Keyword String', op: '=', val: 'gst' },
-                    { label: 'Debit/Credit Type (DR/CR)', op: '=', val: 'CR' },
-                    { label: 'Channel / Extra', op: '=', val: 'N/A', hidden: true }
-                ]
-            },
-            'High value credit in new account': {
-                category: 'Risk Management',
-                description: 'Identifies potential smurfing in new accounts (<90 days) with credit > 500,000.',
-                conds: [
-                    { label: 'Account Opening Date (Days)', op: '<', val: '90' },
-                    { label: 'Exclude Narration Keyword', op: '!=', val: 'premature' },
-                    { label: 'Cumulative Credit Amount', op: '>', val: '500000' },
-                    { label: 'Channel / Extra', op: '=', val: 'N/A', hidden: true }
-                ]
-            },
-            'New account followed by ATM withdrawal': {
-                category: 'Mule Detection',
-                description: 'Flags new accounts (<30 days) with cum. credit >50k, cum. debit >40k via ATM.',
-                conds: [
-                    { label: 'Account Opening Date (Days)', op: '<', val: '30' },
-                    { label: 'Cumulative Credit Amount', op: '>', val: '50000' },
-                    { label: 'Cumulative Debit Amount', op: '>', val: '40000' },
-                    { label: 'Channel', op: '=', val: 'atm' }
-                ]
-            }
-        };
-
+        let globalRulesRegistry = {};
+        let activeSelectedRuleName = '';
+        let isCreationMode = false;
         let currentActiveView = 'home';
 
+        // Initialize and switch tab views
         function switchView(viewName) {
             currentActiveView = viewName;
             
-            document.getElementById('tab-link-home').classList.remove('active');
-            document.getElementById('tab-link-config').classList.remove('active');
-            document.getElementById('tab-link-reports').classList.remove('active');
-            document.getElementById('tab-link-rules').classList.remove('active');
-            
-            document.getElementById('tab-view-home').classList.remove('active-view');
-            document.getElementById('tab-view-config').classList.remove('active-view');
-            document.getElementById('tab-view-reports').classList.remove('active-view');
-            document.getElementById('tab-view-rules').classList.remove('active-view');
+            document.querySelectorAll('.sidebar nav a').forEach(a => a.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active-view'));
             
             document.getElementById('tab-link-' + viewName).classList.add('active');
             document.getElementById('tab-view-' + viewName).classList.add('active-view');
@@ -487,10 +415,11 @@
             } else if (viewName === 'reports') {
                 fetchAlertSummary();
                 fetchReportsData();
+            } else if (viewName === 'rules') {
+                loadAllRulesFromBackend();
             }
         }
 
-        /* --- SUB-TAB NAVIGATION FOR REPORTS (PAGE 1 vs PAGE 2) --- */
         function switchReportSubTab(subTab) {
             document.getElementById('subtab-btn-summary').classList.remove('active');
             document.getElementById('subtab-btn-report').classList.remove('active');
@@ -514,10 +443,7 @@
             const text = document.getElementById('alertBannerText');
             text.innerText = message;
             banner.classList.remove('hidden');
-
-            setTimeout(() => {
-                banner.classList.add('hidden');
-            }, 4000);
+            setTimeout(() => banner.classList.add('hidden'), 4000);
         }
 
         function updateEngineStatusDisplay(engineStatus) {
@@ -557,9 +483,15 @@
                         document.getElementById('homeProcessedTxns').innerText = data.processed_records.toLocaleString();
                         document.getElementById('homeAlertsCount').innerText = data.total_alerts.toLocaleString();
                         updateEngineStatusDisplay(data.engine_status);
+
+                        // Keep Data Pulling toggle ON when records exist
+                        const dataPullingToggle = document.getElementById('dataPullingToggle');
+                        if (dataPullingToggle && !dataPullingToggle.hasAttribute('data-pulling')) {
+                            dataPullingToggle.checked = (data.total_records > 0);
+                        }
                     }
                 })
-                .catch(err => console.error("Telemetry fetch error:", err));
+                .catch(err => console.error("Telemetry error:", err));
         }
 
         function fetchChartsData() {
@@ -571,17 +503,222 @@
                         if (data.pie_chart) document.getElementById('pieChartImg').src = data.pie_chart;
                     }
                 })
-                .catch(err => console.error("Charts fetch error:", err));
+                .catch(err => console.error("Charts error:", err));
         }
 
-        /* --- FETCH PAGE 1 ALERT SUMMARY DATA --- */
+        // =========================================================================
+        // DYNAMIC MATRIX RULES MANAGEMENT LOGIC
+        // =========================================================================
+
+        function addDynamicParameterRow(fieldVal = 'Account Opening Date (Days)', opVal = '<=', inputVal = '90', logicalVal = 'AND') {
+            const container = document.getElementById('matrixParamRowsContainer');
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'matrix-row';
+
+            rowDiv.innerHTML = `
+                <select class="field-select">
+                    <option value="Account Opening Date (Days)" ${fieldVal === 'Account Opening Date (Days)' ? 'selected' : ''}>Account Opening Date (Days)</option>
+                    <option value="Narration Keyword String" ${fieldVal === 'Narration Keyword String' ? 'selected' : ''}>Narration Keyword String</option>
+                    <option value="Cumulative Credit Inflow (₹)" ${fieldVal === 'Cumulative Credit Inflow (₹)' ? 'selected' : ''}>Cumulative Credit Inflow (₹)</option>
+                    <option value="Cumulative Debit Outflow (₹)" ${fieldVal === 'Cumulative Debit Outflow (₹)' ? 'selected' : ''}>Cumulative Debit Outflow (₹)</option>
+                    <option value="Debit/Credit Type (DR/CR)" ${fieldVal === 'Debit/Credit Type (DR/CR)' ? 'selected' : ''}>Debit/Credit Type (DR/CR)</option>
+                    <option value="Transaction Channel" ${fieldVal === 'Transaction Channel' ? 'selected' : ''}>Transaction Channel</option>
+                </select>
+
+                <select class="op-select">
+                    <option value="<=" ${opVal === '<=' ? 'selected' : ''}>&lt;=</option>
+                    <option value=">=" ${opVal === '>=' ? 'selected' : ''}>&gt;=</option>
+                    <option value="=" ${opVal === '=' ? 'selected' : ''}>=</option>
+                    <option value="!=" ${opVal === '!=' ? 'selected' : ''}>!=</option>
+                    <option value="<" ${opVal === '<' ? 'selected' : ''}>&lt;</option>
+                    <option value=">" ${opVal === '>' ? 'selected' : ''}>&gt;</option>
+                </select>
+
+                <input type="text" class="value-input" value="${inputVal}">
+
+                <select class="logical-select">
+                    <option value="AND" ${logicalVal === 'AND' ? 'selected' : ''}>AND</option>
+                    <option value="END" ${logicalVal === 'END' ? 'selected' : ''}>END</option>
+                </select>
+            `;
+
+            container.appendChild(rowDiv);
+        }
+
+        function loadAllRulesFromBackend() {
+            fetch('/api/get-rules')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        const container = document.getElementById('dynamicRulesList');
+                        container.innerHTML = '';
+                        globalRulesRegistry = {};
+
+                        data.rules.forEach((r, index) => {
+                            const rName = r.rule_name;
+                            const rData = r.rule_data || {};
+                            
+                            globalRulesRegistry[rName] = rData;
+
+                            const itemDiv = document.createElement('div');
+                            itemDiv.className = `registry-item ${index === 0 ? 'selected' : ''}`;
+                            itemDiv.onclick = (e) => selectAndPopulateRule(rName, e);
+                            itemDiv.innerHTML = `
+                                <h4>${rName}</h4>
+                                <p>${rData.description || 'Monitoring detection rule.'}</p>
+                            `;
+                            container.appendChild(itemDiv);
+                        });
+
+                        if (data.rules.length > 0) {
+                            selectAndPopulateRule(data.rules[0].rule_name, null);
+                        }
+                    }
+                })
+                .catch(err => console.error("Error loading rules:", err));
+        }
+
+        function selectAndPopulateRule(ruleName, evt) {
+            isCreationMode = false;
+            activeSelectedRuleName = ruleName;
+            const r = globalRulesRegistry[ruleName] || {};
+
+            document.getElementById('matrixTitle').innerText = "Edit Execution Parameters Matrix";
+            document.getElementById('ruleCategory').value = r.category || "Txn Monitoring";
+            document.getElementById('ruleName').value = ruleName;
+            document.getElementById('ruleDescription').value = r.description || "";
+            document.getElementById('ruleRiskScore').value = r.risk_score || "MEDIUM";
+            document.getElementById('ruleId').value = r.custom_id || (r.rule_id ? `rule_custom_${r.rule_id}` : 'rule_custom_1');
+
+            const container = document.getElementById('matrixParamRowsContainer');
+            container.innerHTML = '';
+
+            const rNameLower = ruleName.toLowerCase();
+
+            // Populate Exact Row Parameters
+            if (rNameLower.includes('high value')) {
+                addDynamicParameterRow('Account Opening Date (Days)', '<=', '90', 'AND');
+                addDynamicParameterRow('Narration Keyword String', '!=', 'Premature FD withdrawal', 'AND');
+                addDynamicParameterRow('Cumulative Credit Inflow (₹)', '>=', '500000', 'END');
+            } else if (rNameLower.includes('gst')) {
+                addDynamicParameterRow('Account Opening Date (Days)', '<=', '90', 'AND');
+                addDynamicParameterRow('Narration Keyword String', '=', 'GST Payment', 'AND');
+                addDynamicParameterRow('Debit/Credit Type (DR/CR)', '=', 'cr', 'END');
+            } else if (rNameLower.includes('atm')) {
+                addDynamicParameterRow('Account Opening Date (Days)', '<=', '30', 'AND');
+                addDynamicParameterRow('Cumulative Credit Inflow (₹)', '>=', '500000', 'AND');
+                addDynamicParameterRow('Cumulative Debit Outflow (₹)', '>=', '400000', 'AND');
+                addDynamicParameterRow('Transaction Channel', '=', 'ATM', 'END');
+            } else {
+                if (r.conditions && r.conditions.length > 0) {
+                    r.conditions.forEach(c => addDynamicParameterRow(c.field, c.op, c.val, c.logical));
+                } else {
+                    addDynamicParameterRow('Account Opening Date (Days)', '<=', '90', 'AND');
+                    addDynamicParameterRow('Cumulative Credit Inflow (₹)', '>=', '500000', 'END');
+                }
+            }
+
+            if (evt && evt.currentTarget) {
+                document.querySelectorAll('.registry-item').forEach(el => el.classList.remove('selected'));
+                evt.currentTarget.classList.add('selected');
+            }
+        }
+
+        function prepareNewRuleCreation() {
+            isCreationMode = true;
+            activeSelectedRuleName = '';
+            document.querySelectorAll('.registry-item').forEach(el => el.classList.remove('selected'));
+
+            document.getElementById('matrixTitle').innerText = "✨ Add Brand New Monitoring Rule";
+            document.getElementById('ruleCategory').value = "Txn Monitoring";
+            document.getElementById('ruleName').value = "";
+            document.getElementById('ruleName').placeholder = "Enter custom rule name...";
+            document.getElementById('ruleDescription').value = "";
+            document.getElementById('ruleDescription').placeholder = "Short description...";
+            document.getElementById('ruleRiskScore').value = "MEDIUM";
+            document.getElementById('ruleId').value = `rule_custom_${Math.floor(Math.random() * 90 + 10)}`;
+
+            const container = document.getElementById('matrixParamRowsContainer');
+            container.innerHTML = '';
+            addDynamicParameterRow('Account Opening Date (Days)', '<=', '30', 'AND');
+            addDynamicParameterRow('Cumulative Credit Inflow (₹)', '>=', '100000', 'END');
+
+            document.getElementById('ruleName').focus();
+        }
+
+        function handleRuleFormSubmit() {
+            const ruleName = document.getElementById('ruleName').value.trim();
+            if (!ruleName) {
+                alert("Please provide a valid rule name!");
+                return;
+            }
+
+            const conditions = [];
+            document.querySelectorAll('.matrix-row').forEach(row => {
+                conditions.push({
+                    field: row.querySelector('.field-select').value,
+                    op: row.querySelector('.op-select').value,
+                    val: row.querySelector('.value-input').value,
+                    logical: row.querySelector('.logical-select').value
+                });
+            });
+
+            const payload = {
+                rule_name: ruleName,
+                category: document.getElementById('ruleCategory').value,
+                description: document.getElementById('ruleDescription').value,
+                risk_score: document.getElementById('ruleRiskScore').value,
+                custom_id: document.getElementById('ruleId').value,
+                conditions: conditions
+            };
+
+            const endpoint = isCreationMode ? '/add-rule' : '/save-rule';
+
+            fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    alert(data.message);
+                    loadAllRulesFromBackend();
+                } else {
+                    alert("Error: " + data.message);
+                }
+            })
+            .catch(err => alert("Connection error: Could not save matrix parameters."));
+        }
+
+        function deleteCurrentRule() {
+            const ruleName = document.getElementById('ruleName').value.trim();
+            if (!ruleName) return;
+
+            if (confirm(`Are you sure you want to delete rule '${ruleName}'?`)) {
+                fetch('/api/delete-rule', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ rule_name: ruleName })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    alert(data.message);
+                    loadAllRulesFromBackend();
+                })
+                .catch(err => alert("Error deleting rule."));
+            }
+        }
+
+        // =========================================================================
+        // REPORTS DATA FETCHING
+        // =========================================================================
+
         function fetchAlertSummary() {
             const fromDate = document.getElementById('summaryFromDate').value;
             const toDate = document.getElementById('summaryToDate').value;
 
-            let url = `/api/get-alert-summary?from_date=${fromDate}&to_date=${toDate}`;
-
-            fetch(url)
+            fetch(`/api/get-alert-summary?from_date=${fromDate}&to_date=${toDate}`)
                 .then(res => res.json())
                 .then(data => {
                     const tbody = document.getElementById('summaryTableBody');
@@ -603,7 +740,6 @@
                 .catch(err => console.error("Summary fetch error:", err));
         }
 
-        /* --- FETCH PAGE 2 FULL ALERT LOG REPORT DATA --- */
         function fetchReportsData() {
             fetch('/api/get-reports')
                 .then(res => res.json())
@@ -629,14 +765,25 @@
                 .catch(err => console.error("Reports fetch error:", err));
         }
 
+        // =========================================================================
+        // CONTROL TOGGLES
+        // =========================================================================
+
         function triggerDataPulling(toggleInput) {
             if (toggleInput.checked) {
+                toggleInput.setAttribute('data-pulling', 'true');
                 showBanner("Initiating data pull pipeline (1,000 transactions)...");
 
                 fetch('/api/pull-data', { method: 'POST' })
                 .then(res => res.json())
                 .then(data => {
-                    showBanner(data.message || "Data pulled successfully!");
+                    if (data.status === 'success') {
+                        showBanner(data.message || "Data pulled successfully!");
+                        toggleInput.checked = true;
+                    } else {
+                        showBanner("Data pull failure: " + data.message);
+                        toggleInput.checked = false;
+                    }
                     fetchTelemetryData();
                     fetchChartsData();
                 })
@@ -645,8 +792,10 @@
                     fetchTelemetryData();
                 })
                 .finally(() => {
-                    setTimeout(() => { toggleInput.checked = false; }, 1200);
+                    toggleInput.removeAttribute('data-pulling');
                 });
+            } else {
+                fetchTelemetryData();
             }
         }
 
@@ -670,85 +819,6 @@
             });
         }
 
-        function populateRuleForm(ruleKey, evt) {
-            const config = ruleConfigs[ruleKey];
-            if (!config) return;
-
-            document.getElementById('ruleName').value = ruleKey;
-            document.getElementById('ruleCategory').value = config.category;
-            document.getElementById('ruleDescription').value = config.description;
-
-            for (let i = 1; i <= 4; i++) {
-                const cond = config.conds[i - 1];
-                const rowElem = document.getElementById(`row_cond_${i}`);
-
-                if (cond && !cond.hidden) {
-                    rowElem.classList.remove('hidden-row');
-                    document.getElementById(`cond_label_${i}`).innerText = cond.label;
-                    document.getElementById(`cond_operator_${i}`).value = cond.op;
-                    document.getElementById(`cond_value_${i}`).value = cond.val;
-                } else {
-                    rowElem.classList.add('hidden-row');
-                }
-            }
-
-            const items = document.querySelectorAll('.registry-item');
-            items.forEach(el => el.classList.remove('selected'));
-            
-            if (evt && evt.currentTarget) {
-                evt.currentTarget.classList.add('selected');
-            }
-        }
-
-        function submitRuleFormToServer() {
-            const ruleName = document.getElementById('ruleName').value;
-            const config = ruleConfigs[ruleName];
-
-            const val1 = document.getElementById('cond_value_1').value;
-            const val2 = document.getElementById('cond_value_2').value;
-            const val3 = document.getElementById('cond_value_3').value;
-            const val4 = document.getElementById('cond_value_4').value;
-
-            const ruleData = {
-                rule_name: ruleName,
-                category: document.getElementById('ruleCategory').value,
-                description: document.getElementById('ruleDescription').value,
-                risk_score: 'High',
-                cond_val_1: val1,
-                cond_val_2: val2,
-                cond_val_3: val3,
-                cond_val_4: val4,
-                condition_1: document.getElementById('cond_label_1').innerText + ': ' + document.getElementById('cond_operator_1').value + ' ' + val1,
-                condition_2: document.getElementById('cond_label_2').innerText + ': ' + document.getElementById('cond_operator_2').value + ' ' + val2,
-                condition_3: document.getElementById('cond_label_3').innerText + ': ' + document.getElementById('cond_operator_3').value + ' ' + val3,
-                condition_4: (config && config.conds[3] && !config.conds[3].hidden) ? (document.getElementById('cond_label_4').innerText + ': ' + document.getElementById('cond_operator_4').value + ' ' + val4) : "N/A",
-                status: 'Active'
-            };
-
-            // Update in-memory ruleConfigs cache
-            if (config) {
-                config.conds[0].op = document.getElementById('cond_operator_1').value;
-                config.conds[0].val = val1;
-                config.conds[1].op = document.getElementById('cond_operator_2').value;
-                config.conds[1].val = val2;
-                config.conds[2].op = document.getElementById('cond_operator_3').value;
-                config.conds[2].val = val3;
-                if (config.conds[3]) {
-                    config.conds[3].op = document.getElementById('cond_operator_4').value;
-                    config.conds[3].val = val4;
-                }
-            }
-
-            fetch('/save-rule', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(ruleData)
-            })
-            .then(res => res.json())
-            .then(data => alert(data.message || "Rule parameter matrix updated successfully!"))
-            .catch(err => alert("Could not save updated rule parameters."));
-        }
-
         function triggerSystemLogout(event) {
             event.preventDefault();
             if (confirm("Log out of current workspace?")) window.location.href = "/logout";
@@ -762,9 +832,9 @@
         }, 5000);
 
         window.onload = function() {
-            populateRuleForm('High value credit in new account');
             fetchTelemetryData();
             fetchChartsData();
+            loadAllRulesFromBackend();
         };
     </script>
 </body>
