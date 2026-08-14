@@ -1,0 +1,6 @@
+*.db
+*.csv
+*.pickle
+Data/
+__pycache__/
+.env

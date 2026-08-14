@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignment 1</title>
+</head>
+<body style="font-family: system-ui, sans-serif; background: #f0f2f5; margin: 0; padding-top: 80px; text-align: center; color: #333;">
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for msg in messages %}
+                <p style="color: #d93025; font-size: 14px; font-weight: bold; margin-bottom: 15px;">⚠️ {{ msg }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <center>
+        <div style="background: white; width: 330px; padding: 35px; border-radius: 8px; border: 1px solid #ddd; text-align: left;">
+            
+            <h3 style="margin: 0 0 25px 0; font-size: 22px; text-align: center; color: #1a73e8;">User Verification</h3>
+            
+            <form method="POST">
+                <label style="font-size: 13px; font-weight: bold;">User Name</label>
+                <input type="text" name="username" placeholder="Your Name" required style="width: 93%; padding: 8px; margin: 5px 0 15px 0; border: 1px solid #ccc; border-radius: 4px;">
+
+                <label style="font-size: 13px; font-weight: bold;">Email Address</label>
+                <input type="email" name="email" placeholder="name@example.com" required style="width: 93%; padding: 8px; margin: 5px 0 15px 0; border: 1px solid #ccc; border-radius: 4px;">
+                
+                <label style="font-size: 13px; font-weight: bold;">Password</label>
+                <input type="password" id="passField" name="password" placeholder="Min 4 characters" required style="width: 93%; padding: 8px; margin: 5px 0 8px 0; border: 1px solid #ccc; border-radius: 4px;">
+                
+                <div style="margin-bottom: 20px;">
+                    <input type="checkbox" id="unmask" onclick="showKey()" style="cursor: pointer;">
+                    <label for="unmask" style="font-size: 12px; color: #555; cursor: pointer; user-select: none;">Show characters</label>
+                </div>
+
+                <div style="background: #fafafa; border-left: 3px solid #1a73e8; padding: 10px; font-size: 12px; color: #666; margin-bottom: 25px;">
+                    <b style="color: #333;">Rule Set:</b> 4-12 characters | 1 Upper | 1 Special symbol
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <button type="submit" formaction="/login" style="flex: 1; background: #1a73e8; color: white; border: none; padding: 10px; font-weight: bold; border-radius: 4px; cursor: pointer;">
+                        Sign In
+                    </button>
+                    <button type="submit" formaction="/signup" style="flex: 1; background: #e8f0fe; color: #1a73e8; border: 1px solid #1a73e8; padding: 9px; font-weight: bold; border-radius: 4px; cursor: pointer;">
+                        Login
+                    </button>
+                </div>
+
+                <div style="text-align: center;">
+                    <a href="/forgot-password" style="font-size: 12px; color: #1a73e8; text-decoration: none;">Forgot Password?</a>
+                </div>
+            </form>
+
+        </div>
+    </center>
+
+    <script>
+        function showKey() {
+            var f = document.getElementById("passField");
+            f.type = (f.type === "password") ? "text" : "password";
+        }
+    </script>
+</body>
+</html>
